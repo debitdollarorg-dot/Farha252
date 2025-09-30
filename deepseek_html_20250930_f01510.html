@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সারভাইভাল কুইজ - Survival Quiz</title>
+    <style>
+        /* All CSS remains exactly the same as before */
+        :root {
+            --primary-color: #fdbb28;
+            --secondary-color: #1a2a6c;
+            --accent-color: #b21f1f;
+            --text-color: #fff;
+            --dark-bg: rgba(0, 0, 0, 0.85);
+            --correct-color: #4CAF50;
+            --wrong-color: #FF4500;
+            --option-bg: #3a4a7f;
+            --timer-height: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color), var(--primary-color));
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><rect fill="%231a2a6c" width="1200" height="800"/><path fill="%23b21f1f" d="M0 0h1200v800H0z" opacity="0.3"/></svg>') no-repeat center center/cover;
+            opacity: 0.2;
+            z-index: -1;
+        }
+
+        .game-container {
+            background: var(--dark-bg);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+            width: 95%;
+            max-width: 500px;
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+            border: 3px solid var(--primary-color);
+            position: relative;
+            overflow: hidden;
+            margin: 20px auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 2.2em;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7);
+            letter-spacing: 1px;
+        }
+
+        p {
+            font-size: 1em;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: linear-gradient(45deg, var(--primary-color), #e68d00);
+            color: #333;
+            border: none;
+            padding: 12px 25px;
+            margin: 8px;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            background: linear-gradient(45deg, #e68d00, var(--primary-color));
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .start-screen {
+            display: block;
+        }
+
+        .game-screen, .game-over-screen, .win-screen {
+            display: none;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            font-size: 1em;
+            font-weight: bold;
+        }
+
+        .top-bar .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .hearts {
+            color: var(--wrong-color);
+            font-size: 1.2em;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        .coins {
+            color: #FFD700;
+            font-size: 1em;
+        }
+
+        .question-area {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
+        }
+
+        .timer-bar-container {
+            width: 80%;
+            height: var(--timer-height);
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.3);
+        }
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--correct-color), #FFD700, var(--wrong-color));
+            transition: width linear;
+            border-radius: 5px;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .options-container button {
+            width: 100%;
+            padding: 15px 10px;
+            background: var(--option-bg);
+            color: #fff;
+            border: 2px solid #5a6b9a;
+            font-size: 1em;
+            transition: all 0.2s ease;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .options-container button:hover:not([disabled]) {
+            background: #4a5b8f;
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        .options-container button[disabled] {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .options-container button.correct-answer {
+            background: var(--correct-color);
+            border-color: #66BB6A;
+            animation: pulseCorrect 0.7s infinite alternate;
+        }
+        .options-container button.wrong-answer {
+            background: var(--wrong-color);
+            border-color: #FF6347;
+            animation: shake 0.5s ease-out;
+        }
+
+        @keyframes pulseCorrect {
+            from { transform: scale(1); box-shadow: 0 0 10px var(--correct-color); }
+            to { transform: scale(1.03); box-shadow: 0 0 20px var(--correct-color); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        .result-message {
+            margin-top: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            min-height: 35px;
+            color: var(--primary-color);
+        }
+        .result-message.correct { color: #7CFC00; animation: bounceIn 0.5s ease-out; }
+        .result-message.wrong { color: var(--wrong-color); animation: shake 0.5s ease-out; }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .action-buttons button {
+            background: #2196F3;
+            color: #fff;
+            padding: 10px 15px;
+            font-size: 0.9em;
+            border-radius: 8px;
+        }
+        .action-buttons button:hover {
+            background: #1976D2;
+        }
+        .action-buttons button.disabled {
+            background: #607D8B;
+            cursor: not-allowed;
+        }
+
+        .lifelines-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+        .lifeline-btn {
+            background: #673AB7;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8em;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+        }
+        .lifeline-btn:hover:not([disabled]) {
+            background: #512DA8;
+            transform: translateY(-3px);
+        }
+        .lifeline-btn[disabled] {
+            background: #9E9E9E;
+            cursor: not-allowed;
+            opacity: 0.6;
+            box-shadow: none;
+        }
+
+        .game-over-screen, .win-screen {
+            animation: fadeIn 1s ease-in-out;
+            padding: 20px;
+        }
+        .game-over-screen h2, .win-screen h2 {
+            color: var(--primary-color);
+            font-size: 2em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.7);
+        }
+        .game-over-screen p, .win-screen p {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+        .game-over-screen button, .win-screen button {
+            background: linear-gradient(45deg, var(--primary-color), #e68d00);
+            color: #333;
+        }
+        .game-over-screen button:hover, .win-screen button:hover {
+            background: linear-gradient(45deg, #e68d00, var(--primary-color));
+        }
+
+        .points-ladder {
+            list-style: none;
+            padding: 0;
+            margin: 20px auto;
+            width: 95%;
+            max-width: 300px;
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+            background: rgba(0,0,0,0.6);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .points-ladder li {
+            padding: 8px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            transition: background-color 0.3s ease;
+        }
+        .points-ladder li:last-child {
+            border-bottom: none;
+        }
+        .points-ladder li.current {
+            background: var(--primary-color);
+            color: #333;
+            font-weight: bold;
+            border-radius: 8px;
+            transform: scale(1.05);
+            margin: 3px;
+        }
+        .points-ladder li.achieved {
+            background: rgba(76, 175, 80, 0.3);
+            color: #fff;
+        }
+        .points-ladder li span:first-child {
+            color: rgba(255,255,255,0.7);
+        }
+        .points-ladder li.current span:first-child {
+            color: #333;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), #FFD700);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .question-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+
+        .question-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .question-box .question-text {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
+        }
+
+        .question-box .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .question-box .option-btn {
+            background: var(--option-bg);
+            color: #fff;
+            border: 2px solid #5a6b9a;
+            padding: 12px 8px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .question-box .option-btn:hover {
+            background: #4a5b8f;
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+        }
+
+        .ad-container {
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            border: 1px dashed var(--primary-color);
+            text-align: center;
+        }
+        
+        .ad-button {
+            background: linear-gradient(45deg, #FF5722, #FF9800);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .ad-button:hover {
+            background: linear-gradient(45deg, #E64A19, #F57C00);
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            .question-text {
+                font-size: 1.2em;
+            }
+            .options-container {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .options-container button {
+                font-size: 0.9em;
+                padding: 12px 8px;
+            }
+            .action-buttons {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .lifelines-container {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .lifeline-btn {
+                padding: 6px 10px;
+                font-size: 0.75em;
+            }
+            .game-container {
+                padding: 15px;
+            }
+            .points-ladder {
+                width: 100%;
+            }
+            .question-box .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 10px;
+            }
+            h1 {
+                font-size: 1.5em;
+            }
+            .question-text {
+                font-size: 1.1em;
+            }
+            button {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+            .top-bar .info-item {
+                padding: 5px 10px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="start-screen">
+            <h1>সারভাইভাল কুইজ</h1>
+            <p>আপনি একটি রহস্যময়, জনমানবহীন দ্বীপে আটকা পড়েছেন। বাঁচার একমাত্র উপায় হলো দ্বীপের গভীর রহস্য উন্মোচন করা এবং অদ্ভুত কুইজগুলির সঠিক উত্তর দেওয়া। প্রতিটি সঠিক উত্তর আপনাকে খাবার, পানি, সরঞ্জাম, মানচিত্র বা গুরুত্বপূর্ণ ক্লু দেবে যা আপনাকে দ্বীপ থেকে পালিয়ে যেতে সাহায্য করবে। কিন্তু সাবধান! প্রতিটি ভুল উত্তরে আপনার জীবনশক্তি কমে যাবে। আপনার লক্ষ্য হলো জ্ঞান এবং বুদ্ধির মাধ্যমে এই দ্বীপের চ্যালেঞ্জগুলো মোকাবিলা করে স্বাধীনতা অর্জন করা।</p>
+            <button onclick="startGame()">গেম শুরু করুন</button>
+        </div>
+
+        <div class="game-screen">
+            <div class="top-bar">
+                <div class="info-item">কয়েন: <span id="coins">0</span></div>
+                <div class="info-item">লাইফ: <span id="lives" class="hearts">❤️❤️❤️</span></div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <div class="lifelines-container">
+                <button class="lifeline-btn" id="lifeline5050" onclick="useLifeline('50/50')">৫০/৫০</button>
+                <button class="lifeline-btn" id="lifelinePhone" onclick="useLifeline('phone')">বন্ধুর সাহায্য</button>
+            </div>
+
+            <div class="question-box">
+                <div class="question-text" id="questionText"></div>
+                <div class="timer-bar-container"><div class="timer-bar" id="timerBar"></div></div>
+            </div>
+
+            <div class="options-grid" id="optionsContainer"></div>
+            <div class="result-message" id="resultMessage"></div>
+
+            <div class="action-buttons">
+                <button id="nextQuestionBtn" onclick="nextQuestion()">পরবর্তী প্রশ্ন</button>
+            </div>
+            
+            <ul class="points-ladder" id="pointsLadder">
+                <!-- Points ladder will be populated by JS -->
+            </ul>
+        </div>
+
+        <div class="game-over-screen" id="gameOverScreen">
+            <h2>গেম ওভার!</h2>
+            <p>আপনি দ্বীপে আপনার জ্ঞান হারালেন। <br>আপনার অর্জিত কয়েন: <span id="finalCoins">0</span></p>
+            <div class="ad-container">
+                <p>একটি বিজ্ঞাপন দেখে অতিরিক্ত লাইফ পান!</p>
+                <button class="ad-button" onclick="watchAdForExtraLife()">বিজ্ঞাপন দেখুন</button>
+            </div>
+            <button onclick="restartGame()">আবার খেলুন</button>
+        </div>
+
+        <div class="win-screen" id="winScreen">
+            <h2>অভিনন্দন! আপনি দ্বীপ থেকে পালিয়েছেন!</h2>
+            <p>আপনি সকল কুইজ সফলভাবে সম্পন্ন করেছেন এবং স্বাধীনতা অর্জন করেছেন! <br> আপনার মোট অর্জিত কয়েন: <span id="totalCoinsWin">0</span></p>
+            <div class="ad-container">
+                <p>বিজ্ঞাপন দেখে আপনার কয়েন দ্বিগুণ করুন!</p>
+                <button class="ad-button" onclick="watchAdForDoubleCoins()">বিজ্ঞাপন দেখুন</button>
+            </div>
+            <button onclick="restartGame()">আবার খেলুন</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let currentQuestionIndex = 0;
+        let coins = 0;
+        let lives = 3;
+        let timer;
+        let timeLeft;
+        const TIME_PER_QUESTION = 30;
+        let used5050 = false;
+        let usedPhoneAFriend = false;
+
+        // DOM elements
+        const startScreen = document.querySelector('.start-screen');
+        const gameScreen = document.querySelector('.game-screen');
+        const questionText = document.getElementById('questionText');
+        const timerBar = document.getElementById('timerBar');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const coinsDisplay = document.getElementById('coins');
+        const livesDisplay = document.getElementById('lives');
+        const resultMessage = document.getElementById('resultMessage');
+        const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const finalCoinsDisplay = document.getElementById('finalCoins');
+        const winScreen = document.getElementById('winScreen');
+        const totalCoinsWinDisplay = document.getElementById('totalCoinsWin');
+        const lifeline5050Btn = document.getElementById('lifeline5050');
+        const lifelinePhoneBtn = document.getElementById('lifelinePhone');
+        const pointsLadder = document.getElementById('pointsLadder');
+        const progressBar = document.getElementById('progressBar');
+
+        // Points system
+        const pointsMap = [
+            100, 200, 300, 500, 1000,
+            2000, 4000, 8000, 16000, 32000,
+            64000, 125000, 250000, 500000, 1000000
+        ];
+
+        // Questions database
+        const questions = [
+            // Level 1: Basic Survival
+            { question: "দ্বীপে তীব্র গরমে শরীর ঠান্ডা রাখতে কোনটি সবচেয়ে উপযোগী?", options: ["বালি", "গাছের ছায়া", "পাথর", "শুকনো কাঠ"], answer: "গাছের ছায়া" },
+            { question: "ক্ষুধা পেলে দ্বীপে কোন ধরনের ফল খুঁজে খাওয়া নিরাপদ?", options: ["অপরিচিত উজ্জ্বল রঙের ফল", "শুধুমাত্র পরিচিত ফল", "সব ধরনের ফল", "শুধু গাছের পাতা"], answer: "শুধুমাত্র পরিচিত ফল" },
+            { question: "রাতে দিক নির্ণয়ের জন্য কোনটি সবচেয়ে বেশি কাজে লাগে?", options: ["জোনাকি পোকা", "চাঁদ ও তারা", "গাছের ডাল", "আকাশের মেঘ"], answer: "চাঁদ ও তারা" },
+            { question: "ঝড়ের সময় আশ্রয় নেওয়ার জন্য কোনটি সবচেয়ে ভালো জায়গা?", options: ["খোলা মাঠ", "লম্বা গাছ", "গুহা বা শিলাখণ্ডের নিচে", "সমুদ্রের ধারে"], answer: "গুহা বা শিলাখণ্ডের নিচে" },
+            { question: "পোকামাকড়ের কামড় থেকে বাঁচতে কি ব্যবহার করা যেতে পারে?", options: ["মাটি", "গাছের রস", "পোশাক দিয়ে শরীর ঢাকা", "সমুদ্রের পানি"], answer: "পোশাক দিয়ে শরীর ঢাকা" },
+
+            // Level 2: Water Quest
+            { question: "সমুদ্রের পানি পান করা কেন উচিত নয়?", options: ["এটি ঠান্ডা থাকে", "এটি লবণাক্ত ও বিপজ্জনক", "এর স্বাদ তেতো", "এটি পরিষ্কার থাকে না"], answer: "এটি লবণাক্ত ও বিপজ্জনক" },
+            { question: "বৃষ্টির পানি কিভাবে সংগ্রহ করা যেতে পারে?", options: ["খালি হাতে ধরে", "বড় পাতা বা পাত্র দিয়ে", "মাটিতে গর্ত করে", "শুকনো কাপড় দিয়ে"], answer: "বড় পাতা বা পাত্র দিয়ে" },
+            { question: "মিষ্টি জলের ঝর্ণা সাধারণত কোথায় পাওয়া যায়?", options: ["সমুদ্রের কাছে", "পাহাড়ের পাদদেশে", "শুকনো বালির নিচে", "লম্বা গাছের মাথায়"], answer: "পাহাড়ের পাদদেশে" },
+            { question: "কোন উদ্ভিদ থেকে পানি পাওয়া যেতে পারে?", options: ["ক্যাকটাস", "ফার্ন", "শুকনো ঘাস", "শেওলা"], answer: "ক্যাকটাস" },
+            { question: "মাটিতে কুয়া বা গর্ত খুঁড়লে পানি পাওয়ার সম্ভাবনা বেশি কোথায়?", options: ["উঁচু টিলায়", "নদী বা ঝর্ণার কাছাকাছি", "গভীর জঙ্গলে", "সমুদ্র সৈকতে"], answer: "নদী বা ঝর্ণার কাছাকাছি" },
+
+            // Level 3: Advanced Survival
+            { question: "ধারালো পাথরের কুঠার তৈরির জন্য কোনটি সবচেয়ে উপযোগী পাথর?", options: ["গোল মসৃণ পাথর", "ভঙ্গুর পাথর", "ধারালো কিনারাযুক্ত শক্ত পাথর", "নরম মাটি পাথর"], answer: "ধারালো কিনারাযুক্ত শক্ত পাথর" },
+            { question: "মাছ ধরার জন্য বর্শা বানাতে কোন ধরনের লাঠি ব্যবহার করবেন?", options: ["নরম ও বাঁকা", "সোজা ও শক্ত", "ছোট ও হালকা", "পাতলা ও দুর্বল"], answer: "সোজা ও শক্ত" },
+            { question: "আগুন জ্বালানোর জন্য ফ্রিকশন পদ্ধতি (ঘষা) ব্যবহার করলে কোন জিনিস দুটি প্রধানত প্রয়োজন?", options: ["জল ও পাথর", "পাতলা পাতা ও রশি", "শুকনো কাঠ ও শক্ত লাঠি", "মাটি ও ঘাস"], answer: "শুকনো কাঠ ও শক্ত লাঠি" },
+            { question: "কোন ধরনের গাছের ছাল দড়ি বানানোর জন্য সবচেয়ে উপযোগী?", options: ["সরাসরি ছাল ওঠা যায় এমন গাছ", "শক্ত ও পুরু ছালের গাছ", "নরম ও আঁশযুক্ত ছালের গাছ", "কাঁটাযুক্ত গাছ"], answer: "নরম ও আঁশযুক্ত ছালের গাছ" },
+            { question: "পাতা দিয়ে বাসন বা পাত্র বানাতে কোন ধরনের পাতা সবচেয়ে ভালো?", options: ["ছোট ও শক্ত পাতা", "বড় ও নমনীয় পাতা", "শুকনো ও ভঙ্গুর পাতা", "কাঁটাযুক্ত পাতা"], answer: "বড় ও নমনীয় পাতা" }
+        ];
+
+        // Game functions
+        function startGame() {
+            startScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            currentQuestionIndex = 0;
+            coins = 0;
+            lives = 3;
+            used5050 = false;
+            usedPhoneAFriend = false;
+            
+            updateCoinsDisplay();
+            updateLivesDisplay();
+            updatePointsLadder();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            clearInterval(timer);
+            resultMessage.textContent = '';
+            resultMessage.className = 'result-message';
+            nextQuestionBtn.style.display = 'none';
+            
+            if (currentQuestionIndex >= questions.length) {
+                winGame();
+                return;
+            }
+            
+            const currentQuestion = questions[currentQuestionIndex];
+            questionText.textContent = currentQuestion.question;
+            
+            // Update progress bar
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // Create options
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.className = 'option-btn';
+                button.onclick = () => selectOption(option);
+                optionsContainer.appendChild(button);
+            });
+            
+            // Reset lifelines for this question
+            lifeline5050Btn.disabled = used5050;
+            lifelinePhoneBtn.disabled = usedPhoneAFriend;
+            
+            // Start timer
+            timeLeft = TIME_PER_QUESTION;
+            timerBar.style.width = '100%';
+            timerBar.style.background = 'linear-gradient(90deg, var(--correct-color), #FFD700, var(--wrong-color))';
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                const percentage = (timeLeft / TIME_PER_QUESTION) * 100;
+                timerBar.style.width = `${percentage}%`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        function selectOption(selectedOption) {
+            clearInterval(timer);
+            const currentQuestion = questions[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+            
+            // Disable all options
+            const optionButtons = optionsContainer.querySelectorAll('button');
+            optionButtons.forEach(button => {
+                button.disabled = true;
+                if (button.textContent === currentQuestion.answer) {
+                    button.classList.add('correct-answer');
+                } else if (button.textContent === selectedOption && !isCorrect) {
+                    button.classList.add('wrong-answer');
+                }
+            });
+            
+            if (isCorrect) {
+                // Correct answer
+                coins += pointsMap[currentQuestionIndex] || 100;
+                updateCoinsDisplay();
+                resultMessage.textContent = 'সঠিক উত্তর! আপনি অগ্রসর হচ্ছেন।';
+                resultMessage.classList.add('correct');
+            } else {
+                // Wrong answer
+                lives--;
+                updateLivesDisplay();
+                resultMessage.textContent = 'ভুল উত্তর! আপনার জীবনশক্তি কমে গেল।';
+                resultMessage.classList.add('wrong');
+                
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        gameOver();
+                    }, 1500);
+                    return;
+                }
+            }
+            
+            nextQuestionBtn.style.display = 'block';
+            updatePointsLadder();
+        }
+
+        function handleTimeUp() {
+            const optionButtons = optionsContainer.querySelectorAll('button');
+            optionButtons.forEach(button => {
+                button.disabled = true;
+                if (button.textContent === questions[currentQuestionIndex].answer) {
+                    button.classList.add('correct-answer');
+                }
+            });
+            
+            lives--;
+            updateLivesDisplay();
+            resultMessage.textContent = 'সময় শেষ! আপনার জীবনশক্তি কমে গেল।';
+            resultMessage.classList.add('wrong');
+            
+            if (lives <= 0) {
+                setTimeout(() => {
+                    gameOver();
+                }, 1500);
+                return;
+            }
+            
+            nextQuestionBtn.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function useLifeline(lifelineType) {
+            if (lifelineType === '50/50' && !used5050) {
+                used5050 = true;
+                lifeline5050Btn.disabled = true;
+                
+                const currentQuestion = questions[currentQuestionIndex];
+                const correctAnswer = currentQuestion.answer;
+                const wrongOptions = currentQuestion.options.filter(option => option !== correctAnswer);
+                
+                // Randomly select two wrong options to remove
+                const optionsToRemove = [];
+                while (optionsToRemove.length < 2 && wrongOptions.length > 0) {
+                    const randomIndex = Math.floor(Math.random() * wrongOptions.length);
+                    optionsToRemove.push(wrongOptions[randomIndex]);
+                    wrongOptions.splice(randomIndex, 1);
+                }
+                
+                // Hide the wrong options
+                const optionButtons = optionsContainer.querySelectorAll('button');
+                optionButtons.forEach(button => {
+                    if (optionsToRemove.includes(button.textContent)) {
+                        button.style.display = 'none';
+                    }
+                });
+                
+            } else if (lifelineType === 'phone' && !usedPhoneAFriend) {
+                usedPhoneAFriend = true;
+                lifelinePhoneBtn.disabled = true;
+                
+                const currentQuestion = questions[currentQuestionIndex];
+                const correctAnswer = currentQuestion.answer;
+                
+                // Simulate a friend's suggestion (80% chance of correct answer)
+                const isCorrect = Math.random() < 0.8;
+                const suggestedAnswer = isCorrect ? correctAnswer : 
+                    currentQuestion.options.find(option => option !== correctAnswer);
+                
+                resultMessage.textContent = `আপনার বন্ধু বলেন: "আমার মনে হয় উত্তরটি ${suggestedAnswer}"`;
+                resultMessage.classList.add('correct');
+            }
+        }
+
+        function updateCoinsDisplay() {
+            coinsDisplay.textContent = coins.toLocaleString();
+        }
+
+        function updateLivesDisplay() {
+            let hearts = '';
+            for (let i = 0; i < lives; i++) {
+                hearts += '❤️';
+            }
+            livesDisplay.innerHTML = hearts;
+        }
+
+        function updatePointsLadder() {
+            pointsLadder.innerHTML = '';
+            for (let i = 0; i < Math.min(questions.length, pointsMap.length); i++) {
+                const li = document.createElement('li');
+                li.innerHTML = `<span>প্রশ্ন ${i+1}:</span> <span>${pointsMap[i].toLocaleString()} কয়েন</span>`;
+                
+                if (i === currentQuestionIndex) {
+                    li.classList.add('current');
+                } else if (i < currentQuestionIndex) {
+                    li.classList.add('achieved');
+                }
+                
+                pointsLadder.appendChild(li);
+            }
+        }
+
+        function gameOver() {
+            gameScreen.style.display = 'none';
+            gameOverScreen.style.display = 'block';
+            finalCoinsDisplay.textContent = coins.toLocaleString();
+        }
+
+        function winGame() {
+            gameScreen.style.display = 'none';
+            winScreen.style.display = 'block';
+            totalCoinsWinDisplay.textContent = coins.toLocaleString();
+        }
+
+        function restartGame() {
+            gameOverScreen.style.display = 'none';
+            winScreen.style.display = 'none';
+            startGame();
+        }
+
+        // Ad integration functions
+        function watchAdForExtraLife() {
+            // Simulate ad watching
+            if (typeof show_9934326 !== 'undefined') {
+                show_9934326('pop').then(() => {
+                    // User watched ad till the end
+                    lives = 1;
+                    updateLivesDisplay();
+                    gameOverScreen.style.display = 'none';
+                    gameScreen.style.display = 'block';
+                    loadQuestion();
+                }).catch(e => {
+                    // User got error during playing ad
+                    alert('দুঃখিত, বিজ্ঞাপনটি প্রদর্শনে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+                });
+            } else {
+                // Fallback for testing
+                lives = 1;
+                updateLivesDisplay();
+                gameOverScreen.style.display = 'none';
+                gameScreen.style.display = 'block';
+                loadQuestion();
+                alert('বিজ্ঞাপন দেখানোর জন্য ধন্যবাদ! আপনি একটি অতিরিক্ত লাইফ পেয়েছেন।');
+            }
+        }
+
+        function watchAdForDoubleCoins() {
+            // Simulate ad watching
+            if (typeof show_9934326 !== 'undefined') {
+                show_9934326('pop').then(() => {
+                    // User watched ad till the end
+                    coins *= 2;
+                    updateCoinsDisplay();
+                    totalCoinsWinDisplay.textContent = coins.toLocaleString();
+                    alert(`অভিনন্দন! আপনার কয়েন দ্বিগুণ হয়েছে! নতুন পরিমাণ: ${coins.toLocaleString()}`);
+                }).catch(e => {
+                    // User got error during playing ad
+                    alert('দুঃখিত, বিজ্ঞাপনটি প্রদর্শনে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+                });
+            } else {
+                // Fallback for testing
+                coins *= 2;
+                updateCoinsDisplay();
+                totalCoinsWinDisplay.textContent = coins.toLocaleString();
+                alert(`অভিনন্দন! আপনার কয়েন দ্বিগুণ হয়েছে! নতুন পরিমাণ: ${coins.toLocaleString()}`);
+            }
+        }
+
+        // Initialize the points ladder on page load
+        window.onload = function() {
+            updatePointsLadder();
+        };
+    </script>
+    
+    <!-- Ad SDK - Only included if available -->
+    <script>
+        // Fallback ad functions if SDK is not available
+        if (typeof show_9934326 === 'undefined') {
+            window.show_9934326 = function(type) {
+                return new Promise((resolve, reject) => {
+                    // Simulate ad display for testing
+                    const watchAd = confirm('বিজ্ঞাপন দেখতে চান? (ডেমো মোড)');
+                    if (watchAd) {
+                        setTimeout(resolve, 2000); // Simulate 2 second ad
+                    } else {
+                        reject(new Error('User skipped ad'));
+                    }
+                });
+            };
+        }
+    </script>
+</body>
+</html>
